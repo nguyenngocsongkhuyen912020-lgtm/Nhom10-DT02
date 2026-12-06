@@ -1,11 +1,11 @@
-
 -- ============================================================
 -- DE TAI DT02: DAT PHONG KHACH SAN
 -- File: test_08_booking_procedure.sql
 -- Tac gia: Quach Hoang Thu An
 -- Schema: v0.2
 -- Procedure: sp_dat_phong v0.1
--- Muc dich: Kiem thu 22 tinh huong dat phong
+-- Test version: v0.2
+-- Muc dich: Kiem thu 24 tinh huong dat phong
 -- ============================================================
 
 BEGIN;
@@ -23,6 +23,7 @@ DECLARE
     v_kh INTEGER := 7;
     v_kh2 INTEGER := 8;
     v_phong INTEGER := 5;
+    v_phong_khac INTEGER;
     v_phong_bao_tri INTEGER;
     v_kh_khong_ton_tai INTEGER;
     v_phong_khong_ton_tai INTEGER;
@@ -70,6 +71,24 @@ BEGIN
         RAISE EXCEPTION 'Khong tim thay phong bao tri.';
     END IF;
 
+    -- Tim phong khac de kiem thu TC24
+
+SELECT p.ma_phong
+INTO v_phong_khac
+FROM public.phong AS p
+JOIN public.loai_phong AS lp
+    ON lp.ma_loai = p.ma_loai
+WHERE p.ma_phong <> v_phong
+  AND p.trang_thai = 'TRONG'
+  AND lp.suc_chua >= 1
+ORDER BY p.ma_phong
+LIMIT 1;
+
+IF v_phong_khac IS NULL THEN
+    RAISE EXCEPTION
+        'Khong tim thay phong khac de kiem thu TC24.';
+END IF;
+
     -- Tao phieu goc: [v_ngay + 10, v_ngay + 15)
 
     CALL public.sp_dat_phong(
@@ -100,7 +119,7 @@ BEGIN
         v_phieu_goc, v_ngay + 10, v_ngay + 15;
 
     -- ========================================================
-    -- 2. DANH SACH 22 CA KIEM THU
+    -- 2. DANH SACH 24 CA KIEM THU
     -- ========================================================
 
     FOR tc IN
@@ -217,9 +236,19 @@ BEGIN
          3, FALSE, 'R4'),
 
         ('TC22', 'Phong dang bao tri',
-         v_kh2, v_phong_bao_tri,
-         v_ngay + 50, v_ngay + 55,
-         1, FALSE, 'R3')
+ v_kh2, v_phong_bao_tri,
+ v_ngay + 50, v_ngay + 55,
+ 1, FALSE, 'R3'),
+
+('TC23', 'Trung dung dem cuoi',
+ v_kh2, v_phong,
+ v_ngay + 14, v_ngay + 15,
+ 1, FALSE, 'R5'),
+
+('TC24', 'Khac phong cung khoang ngay',
+ v_kh2, v_phong_khac,
+ v_ngay + 10, v_ngay + 15,
+ 1, FALSE, 'SUCCESS')
 
         ) AS t(
             ma_tc, tinh_huong, ma_kh, ma_phong,
