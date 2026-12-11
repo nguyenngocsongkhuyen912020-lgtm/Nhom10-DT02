@@ -46,3 +46,32 @@ CREATE TRIGGER trg_phieu_dat_after_update_log
 AFTER UPDATE OF trang_thai ON public.phieu_dat
 FOR EACH ROW
 EXECUTE FUNCTION public.fn_log_trang_thai_phieu();
+
+-- ============================================================
+-- R12: CHAN XOA PHIEU DAT DA NHAN HOAC DA TRA
+-- Tac gia: Nguyen Thuy Hang
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION public.fn_chan_xoa_phieu()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF OLD.trang_thai IN ('DA_NHAN', 'DA_TRA') THEN
+        RAISE EXCEPTION
+            'Khong the xoa phieu dat %. Trang thai hien tai: %',
+            OLD.ma_phieu,
+            OLD.trang_thai;
+    END IF;
+
+    RETURN OLD;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_phieu_dat_before_delete
+ON public.phieu_dat;
+
+CREATE TRIGGER trg_phieu_dat_before_delete
+BEFORE DELETE ON public.phieu_dat
+FOR EACH ROW
+EXECUTE FUNCTION public.fn_chan_xoa_phieu();
