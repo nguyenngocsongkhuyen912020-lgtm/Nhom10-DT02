@@ -251,3 +251,79 @@ $$;
 -- ============================================================
 -- END MODULE: SP_NHAN_PHONG
 -- ============================================================
+
+
+
+-- ============================================================
+-- MODULE: THU TUC TRA PHONG (SP_TRA_PHONG)
+-- Tac gia: Nguyen Thuy Hang
+-- PostgreSQL 18
+-- ============================================================
+
+CREATE OR REPLACE PROCEDURE public.sp_tra_phong(
+    IN p_ma_phieu INTEGER,
+    OUT p_tong_tien NUMERIC(14,2)
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_ma_phong INTEGER;
+    v_trang_thai VARCHAR(20);
+BEGIN
+    -- Mac dinh tong tien
+    p_tong_tien := 0;
+
+    -- Kiem tra ma phieu
+    IF p_ma_phieu IS NULL THEN
+        RAISE EXCEPTION
+            '[R15] Ma phieu khong duoc de trong.';
+    END IF;
+
+    -- Lay thong tin phieu dat va khoa dong
+    SELECT ma_phong, trang_thai
+    INTO v_ma_phong, v_trang_thai
+    FROM public.phieu_dat
+    WHERE ma_phieu = p_ma_phieu
+    FOR UPDATE;
+
+    -- Kiem tra phieu co ton tai
+    IF NOT FOUND THEN
+        RAISE EXCEPTION
+            'Khong tim thay phieu dat co ma %.',
+            p_ma_phieu;
+    END IF;
+
+    -- Chi cho phep tra phong khi phieu dang DA_NHAN
+    IF v_trang_thai IS DISTINCT FROM 'DA_NHAN' THEN
+        RAISE EXCEPTION
+            'Khong the tra phong. Phieu % dang o trang thai %.',
+            p_ma_phieu, v_trang_thai;
+    END IF;
+
+    -- Goi ham tinh tong tien cua Trang
+    p_tong_tien :=
+        public.fn_tinh_tong_tien_phieu_dat(p_ma_phieu);
+
+    -- Cap nhat trang thai phieu dat
+    UPDATE public.phieu_dat
+    SET trang_thai = 'DA_TRA',
+        thoi_gian_tra = CURRENT_TIMESTAMP
+    WHERE ma_phieu = p_ma_phieu;
+
+    -- Cap nhat trang thai phong
+    UPDATE public.phong
+    SET trang_thai = 'TRONG'
+    WHERE ma_phong = v_ma_phong;
+
+    RAISE NOTICE
+        'Tra phong thanh cong! Ma phieu: %, Tong tien: %',
+        p_ma_phieu, p_tong_tien;
+END;
+$$;
+
+COMMENT ON PROCEDURE public.sp_tra_phong(INTEGER)
+IS 'Thu tuc tra phong: kiem tra phieu DA_NHAN, tinh tong tien, cap nhat phieu DA_TRA va phong TRONG.';
+
+-- ============================================================
+-- END MODULE: SP_TRA_PHONG
+-- ============================================================
