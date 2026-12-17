@@ -37,8 +37,9 @@ BEGIN
     VALUES ('T901', v_loai_id, 9, 'TRONG')
     RETURNING ma_phong INTO v_phong_ok;
 
+    -- Tao phong T902 o trang thai TRONG truoc de tao phieu hop le (qua trigger BEFORE INSERT cua Trang)
     INSERT INTO public.phong (so_phong, ma_loai, tang, trang_thai)
-    VALUES ('T902', v_loai_id, 9, 'BAO_TRI')
+    VALUES ('T902', v_loai_id, 9, 'TRONG')
     RETURNING ma_phong INTO v_phong_baotri;
 
     -- Tao phieu hop le (ngay_nhan = hom nay)
@@ -46,7 +47,7 @@ BEGIN
     VALUES (v_kh_id, v_phong_ok, CURRENT_DATE, CURRENT_DATE + 2, 1, 500000, 'DA_DAT')
     RETURNING ma_phieu INTO v_phieu_hop_le;
 
-    -- Tao phieu nhan som (ngay_nhan = ngay mai)
+    -- Tao phieu nhan som (ngay_nhan = 5 ngay nua)
     INSERT INTO public.phieu_dat (ma_kh, ma_phong, ngay_nhan, ngay_tra, so_khach, don_gia_phong, trang_thai)
     VALUES (v_kh_id, v_phong_ok, CURRENT_DATE + 5, CURRENT_DATE + 7, 1, 500000, 'DA_DAT')
     RETURNING ma_phieu INTO v_phieu_som;
@@ -56,10 +57,12 @@ BEGIN
     VALUES (v_kh_id, v_phong_ok, CURRENT_DATE + 10, CURRENT_DATE + 12, 1, 500000, 'DA_HUY')
     RETURNING ma_phieu INTO v_phieu_huy;
 
-    -- Tao phieu gan vao phong dang bao tri (chen truc tiep de test R8)
+    -- Tao phieu gan vao phong T902 khi dang TRONG, sau do moi chuyen sang BAO_TRI de test R8
     INSERT INTO public.phieu_dat (ma_kh, ma_phong, ngay_nhan, ngay_tra, so_khach, don_gia_phong, trang_thai)
     VALUES (v_kh_id, v_phong_baotri, CURRENT_DATE, CURRENT_DATE + 2, 1, 500000, 'DA_DAT')
     RETURNING ma_phieu INTO v_phieu_baotri;
+
+    UPDATE public.phong SET trang_thai = 'BAO_TRI' WHERE ma_phong = v_phong_baotri;
 
     -- --------------------------------------------------------
     -- TEST 1 (VI PHAM R8): Phieu khong ton tai
