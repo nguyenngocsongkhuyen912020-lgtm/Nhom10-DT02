@@ -1,15 +1,14 @@
--- =====================================================================
--- DT02 - Phan cua Khuyen trong 03_queries_views.sql (dan SAU phan truy van cua Bao)
--- YEU CAU: hai view goi fn_tinh_tien_phong (nam trong 05_functions.sql),
--- nen phai chay SAU khi ham da duoc tao. Xem README ve thu tu chay.
--- =====================================================================
+-- ============================================================
+-- View va materialized view (Nguyen Ngoc Song Khuyen)
+-- Tien phong tinh bang (ngay_tra - ngay_nhan) * don_gia_phong,
+-- cung cong thuc voi fn_tinh_tien_phong, vi file 03 chay truoc file 05.
+-- ============================================================
 
 -- ---------------------------------------------------------------------
 -- VIEW: chi tiet phieu dat kem tien phong, tien dich vu, da thanh toan
 -- ---------------------------------------------------------------------
 -- Tac gia: Nguyen Ngoc Song Khuyen
--- Moi dong la mot phieu dat. Tien phong lay tu fn_tinh_tien_phong
--- (khong viet lai cong thuc o day).
+-- Moi dong la mot phieu dat.
 CREATE OR REPLACE VIEW public.v_phieu_dat_chi_tiet AS
 SELECT pd.ma_phieu,
        kh.ho_ten,
@@ -19,9 +18,9 @@ SELECT pd.ma_phieu,
        pd.ngay_tra,
        (pd.ngay_tra - pd.ngay_nhan)                         AS so_dem,
        pd.trang_thai,
-       public.fn_tinh_tien_phong(pd.ma_phieu)               AS tien_phong,
+       (pd.ngay_tra - pd.ngay_nhan) * pd.don_gia_phong               AS tien_phong,
        COALESCE(dv.tien_dich_vu, 0)                         AS tien_dich_vu,
-       public.fn_tinh_tien_phong(pd.ma_phieu)
+       (pd.ngay_tra - pd.ngay_nhan) * pd.don_gia_phong
          + COALESCE(dv.tien_dich_vu, 0)                     AS tong_tien,
        COALESCE(tt.da_thanh_toan, 0)                        AS da_thanh_toan
   FROM public.phieu_dat   AS pd
@@ -51,9 +50,9 @@ SELECT date_trunc('month', pd.ngay_tra)::date                AS thang,
        lp.ten_loai,
        COUNT(*)                                              AS so_phieu,
        SUM(pd.ngay_tra - pd.ngay_nhan)                       AS so_dem,
-       SUM(public.fn_tinh_tien_phong(pd.ma_phieu))           AS doanh_thu_phong,
+       SUM((pd.ngay_tra - pd.ngay_nhan) * pd.don_gia_phong)           AS doanh_thu_phong,
        COALESCE(SUM(dv.tien_dich_vu), 0)                     AS doanh_thu_dich_vu,
-       SUM(public.fn_tinh_tien_phong(pd.ma_phieu))
+       SUM((pd.ngay_tra - pd.ngay_nhan) * pd.don_gia_phong)
          + COALESCE(SUM(dv.tien_dich_vu), 0)                 AS tong_doanh_thu
   FROM public.phieu_dat  AS pd
   JOIN public.phong      AS ph ON ph.ma_phong = pd.ma_phong
