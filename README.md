@@ -1,6 +1,4 @@
-cd D:\HQTCSDL\Nhom10-DT02-main
 
-@'
 # DT02 - Hệ thống Đặt phòng Khách sạn (PostgreSQL 18)
 
 Nhóm 10 (`Nhom10-DT02-main`) - Môn Hệ quản trị cơ sở dữ liệu.
